@@ -1,0 +1,107 @@
+.pinboard {
+  padding: 4px 0;
+}
+
+.pin-wrap {
+  margin-bottom: 3px;
+}
+
+.pin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1.5px solid #000;
+  min-height: 42px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pin-drag {
+  cursor: grab;
+  color: #000;
+  font-size: 14px;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.pin-title {
+  flex: 1;
+  font-size: 13px;
+  color: #111827;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.pin-title-input {
+  flex: 1;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: #111827;
+  border: none;
+  outline: none;
+  padding: 0;
+  background: transparent;
+  min-width: 0;
+}
+
+.pin-notes-indicator {
+  font-size: 9px;
+  color: #33BBEE;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 2px 4px;
+}
+
+.pin-notes-wrap {
+  border: 1.5px solid #000;
+  border-top: none;
+}
+
+.pin-notes-edit {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #000;
+  border: none;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.pin-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  color: #000;
+  padding: 2px 5px;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.pin-delete:hover {
+  color: #CC3311;
+}
+
+.pin-add-input {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #000;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #111827;
+  outline: none;
+  box-sizing: border-box;
+  margin-top: 3px;
+  background: #fff;
+}

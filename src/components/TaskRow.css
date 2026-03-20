@@ -1,0 +1,219 @@
+.task-row-wrap {
+  margin-bottom: 3px;
+}
+
+.task-row-wrap.completed {
+  opacity: 0.45;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1.5px solid #000;
+  min-height: 42px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.task-notes-wrap {
+  border: 1.5px solid #000;
+  border-top: none;
+}
+
+.task-notes {
+  padding: 7px 12px 9px 40px;
+  font-size: 12px;
+  color: #000;
+  white-space: pre-wrap;
+  background: #fff;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.task-notes-edit {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #000;
+  font-family: 'JetBrains Mono', monospace;
+  border: none;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.notes-indicator {
+  font-size: 9px;
+  color: #33BBEE;
+  flex-shrink: 0;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: #000;
+  font-size: 14px;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.tick-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tick {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #000;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.tick.ticked {
+  background: #009988;
+  border-color: #009988;
+}
+
+.tick.ticked::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 8px;
+  border: 1.5px solid #fff;
+  border-top: none;
+  border-left: none;
+  margin: 1px auto 0;
+  transform: rotate(45deg);
+}
+
+.task-title-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.task-title {
+  font-size: 13px;
+  color: #111827;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'JetBrains Mono', monospace;
+  min-width: 0;
+}
+
+.completed .task-title {
+  text-decoration: line-through;
+  color: #000;
+}
+
+.lock-badge {
+  font-size: 11px;
+  color: #0077BB;
+  background: #e8f4fb;
+  padding: 2px 6px;
+  font-weight: 600;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.row-action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: #000;
+  padding: 2px 5px;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 0.1s;
+  font-family: inherit;
+}
+
+.row-action-btn:hover {
+  color: #000;
+}
+
+.remove-btn {
+  font-size: 17px;
+  color: #000;
+}
+
+.remove-btn:hover {
+  color: #CC3311;
+}
+
+.clock-btn {
+  font-size: 13px;
+  color: #33BBEE;
+}
+
+.clock-btn.active {
+  color: #0077BB;
+}
+
+.lock-panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1.5px solid #000;
+  border-top: none;
+  background: #fff;
+  flex-wrap: wrap;
+}
+
+.lock-panel-input {
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1.5px solid #000;
+  font-family: 'JetBrains Mono', monospace;
+  color: #000;
+  outline: none;
+}
+
+.lock-panel-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1.5px solid #000;
+  background: #fff;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.lock-panel-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.lock-panel-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.lock-panel-save {
+  background: #009988;
+  color: #fff;
+  border-color: #009988;
+}
+
+.lock-panel-save:hover:not(:disabled) {
+  background: #007766;
+}
+
+.lock-panel-clear {
+  color: #CC3311;
+  border-color: #CC3311;
+}

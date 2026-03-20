@@ -1,0 +1,10 @@
+.sequence-area {
+  min-height: 60px;
+}
+
+.sequence-empty {
+  color: #000;
+  font-size: 12px;
+  padding: 8px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
