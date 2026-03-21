@@ -1,0 +1,191 @@
+.routine-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.routine-section {
+  padding-top: 12px;
+}
+
+.routine-section + .routine-section {
+  border-top: 1.5px solid #000;
+  margin-top: 4px;
+}
+
+/* Active state for add-btn (Edit existing when toggled on) */
+.active-btn {
+  background: #111827;
+  color: #fff;
+}
+
+/* Schedule badge — sits in task-title-group like lock-badge */
+.schedule-badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  font-weight: 400;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+
+.schedule-badge-active {
+  color: #EE7733;
+  background: #fff8f3;
+}
+
+.schedule-badge-inactive {
+  color: #999;
+}
+
+/* Edit button — like clock-btn */
+.schedule-edit-btn {
+  font-size: 13px;
+  color: #33BBEE;
+}
+
+.schedule-edit-btn.active {
+  color: #0077BB;
+}
+
+/* Inline edit panel — extends lock-panel style */
+.routine-edit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1.5px solid #000;
+  border-top: none;
+  background: #fff;
+}
+
+.routine-add-form {
+  margin-top: 6px;
+  border-top: 1.5px solid #000 !important;
+}
+
+.routine-title-input {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 5px 8px;
+  border: 1.5px solid #000;
+  outline: none;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+  color: #111827;
+}
+
+.routine-notes-input {
+  border: 1.5px solid #000;
+  padding: 6px 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.routine-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Schedule panel — mirrors lock-panel layout */
+.schedule-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-type-row {
+  display: flex;
+  gap: 0;
+  width: fit-content;
+  border: 1.5px solid #000;
+}
+
+.schedule-type-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  padding: 4px 10px;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  color: #000;
+}
+
+.schedule-type-btn:first-child {
+  border-right: 1.5px solid #000;
+}
+
+.schedule-type-btn.active {
+  background: #111827;
+  color: #fff;
+}
+
+.schedule-type-btn:hover:not(.active) {
+  background: #f5f5f5;
+}
+
+.schedule-dow-row {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.schedule-dow-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  width: 28px;
+  height: 26px;
+  border: 1.5px solid #000;
+  background: #fff;
+  cursor: pointer;
+  color: #000;
+}
+
+.schedule-dow-btn.active {
+  background: #111827;
+  color: #fff;
+}
+
+.schedule-dow-btn:hover:not(.active) {
+  background: #f5f5f5;
+}
+
+.schedule-interval-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.schedule-interval-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #111827;
+}
+
+.schedule-n-input {
+  width: 52px !important;
+}
+
+/* Delete confirm band */
+.routine-confirm-band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid #000;
+  border-top: none;
+  background: #fff;
+  flex-wrap: wrap;
+}
+
+.routine-confirm-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #111827;
+  flex: 1;
+}

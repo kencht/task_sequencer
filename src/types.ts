@@ -25,3 +25,22 @@ export interface PinboardItem {
   title: string; // max 40 chars
   notes?: string;
 }
+
+export type RoutineSchedule =
+  | { type: 'weekly'; days: number[] }
+  | { type: 'interval'; interval: number; startDate: string }
+  | { type: 'once'; date: string };
+
+export interface RoutineItem {
+  id: string;
+  title: string; // max 40 chars
+  notes?: string;
+  schedule: RoutineSchedule;
+  completions: { [dateStr: string]: boolean };
+  skips: { [dateStr: string]: boolean };
+  createdAt: string;
+}
+
+export interface RoutineState {
+  items: RoutineItem[];
+}

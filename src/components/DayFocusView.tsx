@@ -11,12 +11,14 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { useStore } from '../useStore';
+import type { useRoutineStore } from '../useRoutineStore';
 import type { Task } from '../types';
 import { TaskRow } from './TaskRow';
 import { HoldingTaskRow } from './HoldingTaskRow';
 import { SequenceArea } from './SequenceArea';
 import { AddTaskModal } from './AddTaskModal';
 import { Pinboard } from './Pinboard';
+import { RoutinePanel } from './RoutinePanel';
 
 function formatDisplayDate(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -33,10 +35,13 @@ function offsetDate(dateStr: string, days: number): string {
 
 interface Props {
   store: ReturnType<typeof useStore>;
+  routineStore: ReturnType<typeof useRoutineStore>;
+  routineMode: boolean;
+  onToggleRoutine: () => void;
   onSwitchView: () => void;
 }
 
-export function DayFocusView({ store, onSwitchView }: Props) {
+export function DayFocusView({ store, routineStore, routineMode, onToggleRoutine, onSwitchView }: Props) {
   const [viewDate, setViewDate] = useState(store.today);
   const [showAddModal, setShowAddModal] = useState(false);
   const [hideCompleted, setHideCompleted] = useState(false);
@@ -86,52 +91,58 @@ export function DayFocusView({ store, onSwitchView }: Props) {
           </div>
         </div>
 
-        <div className="holding-panel">
-          <div className="section-label">
-            Tasks
-            <button className="add-btn" onClick={() => setShowAddModal(true)}>+ New</button>
-          </div>
-          {holdingTasks.length === 0 && <div className="empty-hint">No unassigned tasks</div>}
-          {holdingTasks.map(task => (
-            <HoldingTaskRow
-              key={task.id}
-              task={task}
-              today={store.today}
-              onToggle={() => store.toggleComplete(task.id)}
-              onDelete={() => store.deleteTask(task.id)}
-              onSendToday={() => store.addToSequence(viewDate, task.id)}
-              onAssignDay={(date) => store.addToSequence(date, task.id)}
-              onUpdateNotes={notes => store.updateTask(task.id, { notes })}
-            />
-          ))}
-        </div>
-
-        <div className="scroll-container">
-          {incomplete.length > 0 && (
-            <section className="section yesterday-section" style={{ paddingTop: '12px' }}>
-              <div className="section-label">Incomplete</div>
-              {incomplete.map(task => (
-                <TaskRow
+        {routineMode ? (
+          <RoutinePanel date={viewDate} today={store.today} routineStore={routineStore} />
+        ) : (
+          <>
+            <div className="holding-panel">
+              <div className="section-label">
+                Tasks
+                <button className="add-btn" onClick={() => setShowAddModal(true)}>+ New</button>
+              </div>
+              {holdingTasks.length === 0 && <div className="empty-hint">No unassigned tasks</div>}
+              {holdingTasks.map(task => (
+                <HoldingTaskRow
                   key={task.id}
                   task={task}
+                  today={store.today}
                   onToggle={() => store.toggleComplete(task.id)}
-                  onAddToSequence={task.lockedDate ? undefined : () => store.moveToSequence(viewDate, task.id)}
-                  showAdd
-                  dim
+                  onDelete={() => store.deleteTask(task.id)}
+                  onSendToday={() => store.addToSequence(viewDate, task.id)}
+                  onAssignDay={(date) => store.addToSequence(date, task.id)}
+                  onUpdateNotes={notes => store.updateTask(task.id, { notes })}
                 />
               ))}
-            </section>
-          )}
+            </div>
 
-          <section className="section sequence-section" style={{ paddingTop: incomplete.length > 0 ? 0 : '12px' }}>
-            <SequenceArea date={viewDate} sequence={displaySequence} store={store} />
-            {sequence.some(t => t.completed) && (
-              <button className="hide-completed-btn" onClick={() => setHideCompleted(v => !v)}>
-                {hideCompleted ? 'Show completed' : 'Hide completed'}
-              </button>
-            )}
-          </section>
-        </div>
+            <div className="scroll-container">
+              {incomplete.length > 0 && (
+                <section className="section yesterday-section" style={{ paddingTop: '12px' }}>
+                  <div className="section-label">Incomplete</div>
+                  {incomplete.map(task => (
+                    <TaskRow
+                      key={task.id}
+                      task={task}
+                      onToggle={() => store.toggleComplete(task.id)}
+                      onAddToSequence={task.lockedDate ? undefined : () => store.moveToSequence(viewDate, task.id)}
+                      showAdd
+                      dim
+                    />
+                  ))}
+                </section>
+              )}
+
+              <section className="section sequence-section" style={{ paddingTop: incomplete.length > 0 ? 0 : '12px' }}>
+                <SequenceArea date={viewDate} sequence={displaySequence} store={store} />
+                {sequence.some(t => t.completed) && (
+                  <button className="hide-completed-btn" onClick={() => setHideCompleted(v => !v)}>
+                    {hideCompleted ? 'Show completed' : 'Hide completed'}
+                  </button>
+                )}
+              </section>
+            </div>
+          </>
+        )}
 
         <div className="bottom-bar">
           <button
@@ -142,6 +153,10 @@ export function DayFocusView({ store, onSwitchView }: Props) {
             className={`bottom-btn ${activePanel === 'pinboard' ? 'active' : ''}`}
             onClick={() => setActivePanel(p => p === 'pinboard' ? null : 'pinboard')}
           >Pinboard</button>
+          <button
+            className={`bottom-btn ${routineMode ? 'active' : ''}`}
+            onClick={() => { onToggleRoutine(); setActivePanel(null); }}
+          >Routine</button>
         </div>
 
         {activePanel === 'notes' && (
