@@ -1,0 +1,38 @@
+.day-section {
+  margin-bottom: 0;
+}
+
+.day-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 3px;
+  border-bottom: none;
+  margin-bottom: 2px;
+}
+
+.day-name {
+  font-size: 12px;
+  font-weight: 400;
+  font-family: 'JetBrains Mono', monospace;
+  color: #111827;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.day-date {
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #111827;
+}
+
+.today-badge {
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #fff;
+  background: #111827;
+  padding: 2px 5px;
+  font-family: 'JetBrains Mono', monospace;
+}

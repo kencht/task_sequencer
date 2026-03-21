@@ -1,0 +1,66 @@
+.holding-row-wrap {
+  margin-bottom: 3px;
+}
+
+.holding-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1.5px solid #000;
+  min-height: 42px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.holding-drag-handle {
+  cursor: grab;
+  color: #000;
+  font-size: 14px;
+  padding: 0 2px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.holding-drag-handle:active {
+  cursor: grabbing;
+}
+
+.holding-btn {
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 1.5px solid #000;
+  background: #fff;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.today-assign-btn {
+  color: #0077BB;
+  border-color: #0077BB;
+}
+
+.today-assign-btn:hover {
+  background: #e8f4fb;
+}
+
+.assign-btn {
+  color: #000;
+}
+
+.assign-btn:hover,
+.assign-btn.active {
+  background: #f5f5f5;
+}
+
+.assign-panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1.5px solid #000;
+  border-top: none;
+  background: #fff;
+}

@@ -21,7 +21,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 13px;
   margin-bottom: 14px;
   color: #111827;
@@ -96,7 +96,7 @@
   color: #111827;
   flex-shrink: 0;
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -108,7 +108,7 @@
   background: #fff;
   cursor: pointer;
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .now-btn:hover {
@@ -130,6 +130,20 @@
   outline: none;
   font-family: 'JetBrains Mono', monospace;
   color: #111827;
+  background: #fff;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.date-input::-webkit-calendar-picker-indicator,
+.time-input::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+  filter: invert(1) brightness(0);
+}
+
+.date-input::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
 }
 
 .time-input:disabled {
@@ -144,7 +158,7 @@
   color: #fff;
   border: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
   font-family: 'JetBrains Mono', monospace;
   text-transform: uppercase;

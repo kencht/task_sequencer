@@ -1,98 +1,207 @@
-import { useState } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import {
+  DndContext,
+  DragOverlay,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragStartEvent,
+  type DragOverEvent,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
 import { useStore } from './useStore';
-import { TaskRow } from './components/TaskRow';
 import { AddTaskModal } from './components/AddTaskModal';
-import { SequenceArea } from './components/SequenceArea';
 import { Pinboard } from './components/Pinboard';
+import { DaySection } from './components/DaySection';
+import { HoldingTaskRow } from './components/HoldingTaskRow';
+import { DayFocusView } from './components/DayFocusView';
+import type { Task } from './types';
 import './App.css';
 
-function formatDisplayDate(dateStr: string): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
-function offsetDate(dateStr: string, days: number): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+function generateDates(today: string): string[] {
+  const [y, m, d] = today.split('-').map(Number);
+  const base = new Date(y, m - 1, d);
+  const dates: string[] = [];
+  for (let i = 0; i <= 21; i++) {
+    const dt = new Date(base);
+    dt.setDate(base.getDate() + i);
+    const iso = dt.toISOString().slice(0, 10);
+    dates.push(iso);
+  }
+  return dates;
 }
 
 export default function App() {
   const store = useStore();
-  const [viewDate, setViewDate] = useState(store.today);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const today = store.today;
+
+  const [view, setView] = useState<'timeline' | 'focus'>('focus');
+  const [hideWeekends, setHideWeekends] = useState(false);
   const [hideCompleted, setHideCompleted] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addModalDate, setAddModalDate] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<'notes' | 'pinboard' | null>(null);
-  const holdingTasks = store.getHoldingTasks(viewDate);
-  const incomplete = store.getIncomplete(viewDate);
-  const sequence = store.getSequence(viewDate);
+
+  // Drag state
+  const [activeDragTask, setActiveDragTask] = useState<Task | null>(null);
+  const [activeDragType, setActiveDragType] = useState<'holding' | 'sequence' | null>(null);
+  const [dropTarget, setDropTarget] = useState<{ date: string; overId: string } | null>(null);
+
+  const holdingTasks = store.getHoldingTasks(today);
+  const todayRef = useRef<HTMLDivElement | null>(null);
+
+  const allDates = useMemo(() => generateDates(today), [today]);
+
+  const dates = useMemo(() => {
+    if (!hideWeekends) return allDates;
+    return allDates.filter(dateStr => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const day = new Date(y, m - 1, d).getDay();
+      return day !== 0 && day !== 6;
+    });
+  }, [allDates, hideWeekends]);
+
+  useEffect(() => {
+    if (view === 'timeline') {
+      todayRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }, [view]);
+
+  const sensors = useSensors(useSensor(PointerSensor));
+
+  if (view === 'focus') {
+    return <DayFocusView store={store} onSwitchView={() => setView('timeline')} />;
+  }
+
+  function onDragStart({ active }: DragStartEvent) {
+    const data = active.data.current as { type: string; date?: string } | undefined;
+    const task = store.state.tasks.find(t => t.id === active.id as string) ?? null;
+    setActiveDragTask(task);
+    setActiveDragType(data?.type as 'holding' | 'sequence' | null);
+  }
+
+  function onDragOver({ active, over }: DragOverEvent) {
+    if (!over) { setDropTarget(null); return; }
+    const activeData = active.data.current as { type: string; date?: string } | undefined;
+    const overData = over.data.current as { type: string; date?: string } | undefined;
+    let targetDate: string | undefined;
+    if (overData?.date) targetDate = overData.date;
+    else if (typeof over.id === 'string' && over.id.startsWith('seq-')) targetDate = over.id.slice(4);
+    if (!targetDate) { setDropTarget(null); return; }
+    // Skip same-day — SortableContext handles the visual
+    if (activeData?.type === 'sequence' && activeData.date === targetDate) { setDropTarget(null); return; }
+    setDropTarget({ date: targetDate, overId: over.id as string });
+  }
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    const activeData = active.data.current as { type: string; date?: string } | undefined;
+
+    setActiveDragTask(null);
+    setActiveDragType(null);
+    setDropTarget(null);
+
+    if (!over) return;
+
+    const overData = over.data.current as { type: string; date?: string } | undefined;
+    let targetDate: string | undefined;
+    if (overData?.date) {
+      targetDate = overData.date;
+    } else if (typeof over.id === 'string' && over.id.startsWith('seq-')) {
+      targetDate = over.id.slice(4);
+    }
+
+    if (activeData?.type === 'holding') {
+      if (!targetDate) return;
+      const targetSeq = store.getSequence(targetDate);
+      const overIdx = targetSeq.findIndex(t => t.id === over.id);
+      store.addToSequence(targetDate, active.id as string, overIdx >= 0 ? overIdx : undefined);
+
+    } else if (activeData?.type === 'sequence') {
+      const sourceDate = activeData.date!;
+      if (!targetDate) return;
+
+      if (sourceDate === targetDate) {
+        // Same-day reorder
+        if (active.id === over.id) return;
+        const sequence = store.getSequence(sourceDate);
+        const oldIndex = sequence.findIndex(t => t.id === active.id);
+        const newIndex = sequence.findIndex(t => t.id === over.id);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          store.reorderSequence(sourceDate, arrayMove(sequence, oldIndex, newIndex).map(t => t.id));
+        }
+      } else {
+        // Cross-day move — derive insert position from what's under the cursor
+        const targetSeq = store.getSequence(targetDate);
+        const overIdx = targetSeq.findIndex(t => t.id === over.id);
+        store.removeFromSequence(sourceDate, active.id as string);
+        store.addToSequence(targetDate, active.id as string, overIdx >= 0 ? overIdx : undefined);
+      }
+    }
+  }
+
+  function handleNewTask(date: string) {
+    setAddModalDate(date);
+    setShowAddModal(true);
+  }
 
   return (
-    <div className="app-shell">
-      <div className="app">
-        <header className="app-header">
-          <button className="nav-btn" onClick={() => setViewDate(d => offsetDate(d, -1))}>‹</button>
-          <h1 className="date-title">{formatDisplayDate(viewDate)}</h1>
-          {viewDate !== store.today && (
-            <button className="today-btn" onClick={() => setViewDate(store.today)}>Today</button>
-          )}
-          <button className="nav-btn" onClick={() => setViewDate(d => offsetDate(d, 1))}>›</button>
-        </header>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+    >
+      <div className="app-shell">
+        <div className="top-bar">
+          <span className="app-title">Sequencer</span>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button className="top-bar-btn" onClick={() => setHideWeekends(v => !v)}>
+              {hideWeekends ? 'Show weekends' : 'Hide weekends'}
+            </button>
+            <button className="top-bar-btn" onClick={() => setHideCompleted(v => !v)}>
+              {hideCompleted ? 'Show done' : 'Hide done'}
+            </button>
+            <button className="top-bar-btn" onClick={() => setView('focus')}>Day</button>
+          </div>
+        </div>
 
-        {/* Incomplete from past days */}
-        {incomplete.length > 0 && (
-          <section className="section yesterday-section">
-            <div className="section-label">Incomplete</div>
-            {incomplete.map(task => (
-              <TaskRow
-                key={task.id}
-                task={task}
-                onToggle={() => store.toggleComplete(task.id)}
-                onAddToSequence={task.lockedDate ? undefined : () => store.moveToSequence(viewDate, task.id)}
-                showAdd
-                dim
-              />
-            ))}
-          </section>
-        )}
-
-        {/* Holding / new tasks */}
-        <section className="section holding-section">
+        <div className="holding-panel">
           <div className="section-label">
             Tasks
-            <button className="add-btn" onClick={() => setShowAddModal(true)}>+ New</button>
+            <button className="add-btn" onClick={() => handleNewTask(today)}>+ New</button>
           </div>
-          {holdingTasks.length === 0 && (
-            <div className="empty-hint">No tasks — add one above</div>
-          )}
+          {holdingTasks.length === 0 && <div className="empty-hint">No unassigned tasks</div>}
           {holdingTasks.map(task => (
-            <TaskRow
+            <HoldingTaskRow
               key={task.id}
               task={task}
+              today={today}
               onToggle={() => store.toggleComplete(task.id)}
-              onAddToSequence={() => store.addToSequence(viewDate, task.id)}
               onDelete={() => store.deleteTask(task.id)}
-              showAdd
+              onSendToday={() => store.addToSequence(today, task.id)}
+              onAssignDay={(date) => store.addToSequence(date, task.id)}
+              onUpdateNotes={notes => store.updateTask(task.id, { notes })}
             />
           ))}
-        </section>
+        </div>
 
-        {/* Sequence */}
-        <section className="section sequence-section">
-          <div className="section-label">Sequence</div>
-          <SequenceArea
-            date={viewDate}
-            sequence={hideCompleted ? sequence.filter(t => !t.completed) : sequence}
-            store={store}
-          />
-          {sequence.some(t => t.completed) && (
-            <button className="hide-completed-btn" onClick={() => setHideCompleted(v => !v)}>
-              {hideCompleted ? 'Show completed' : 'Hide completed'}
-            </button>
-          )}
-        </section>
+        <div className="scroll-container">
+          {dates.map(date => (
+            <DaySection
+              key={date}
+              date={date}
+              isToday={date === today}
+              todayRef={todayRef}
+              store={store}
+              hideCompleted={hideCompleted}
+              isDragging={activeDragTask !== null}
+              dropOverId={dropTarget?.date === date ? dropTarget.overId : undefined}
+            />
+          ))}
+        </div>
 
         <div className="bottom-bar">
           <button
@@ -104,39 +213,55 @@ export default function App() {
             onClick={() => setActivePanel(p => p === 'pinboard' ? null : 'pinboard')}
           >Pinboard</button>
         </div>
+
         {activePanel === 'notes' && (
-          <textarea
-            className="day-notes-area"
-            value={store.getDayNotes(viewDate)}
-            placeholder="Day notes..."
-            onChange={e => store.setDayNotes(viewDate, e.target.value)}
-            rows={5}
-          />
-        )}
-        {activePanel === 'pinboard' && (
-          <Pinboard
-            items={store.getPinboard()}
-            onReorder={store.reorderPinboard}
-            onDelete={store.deletePinboardItem}
-            onAdd={store.addPinboardItem}
-            onUpdate={store.updatePinboardItem}
-          />
+          <div className="panel-wrap">
+            <textarea
+              className="day-notes-area"
+              value={store.getDayNotes(today)}
+              placeholder="Day notes..."
+              onChange={e => store.setDayNotes(today, e.target.value)}
+              rows={5}
+            />
+          </div>
         )}
 
-        {showAddModal && (
+        {activePanel === 'pinboard' && (
+          <div className="panel-wrap">
+            <Pinboard
+              items={store.getPinboard()}
+              onReorder={store.reorderPinboard}
+              onDelete={store.deletePinboardItem}
+              onAdd={store.addPinboardItem}
+              onUpdate={store.updatePinboardItem}
+            />
+          </div>
+        )}
+
+        {showAddModal && addModalDate !== null && (
           <AddTaskModal
-            today={viewDate}
-            onClose={() => setShowAddModal(false)}
+            targetDate={addModalDate}
+            onClose={() => { setShowAddModal(false); setAddModalDate(null); }}
             onAdd={(title, notes, lockedDate, lockedAt) => {
               const task = store.addTask(title, notes, lockedDate, lockedAt);
-              if (lockedDate === viewDate) {
-                store.addToSequence(viewDate, task.id);
+              if (lockedDate === addModalDate) {
+                store.addToSequence(addModalDate, task.id);
               }
               setShowAddModal(false);
+              setAddModalDate(null);
             }}
           />
         )}
       </div>
-    </div>
+
+      <DragOverlay>
+        {activeDragTask && (
+          <div className={`drag-overlay-row ${activeDragType === 'holding' ? 'drag-overlay-holding' : ''}`}>
+            <span className="drag-overlay-handle">⠿</span>
+            <span className="drag-overlay-title">{activeDragTask.title}</span>
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 }

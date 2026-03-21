@@ -106,7 +106,7 @@
 .task-title {
   font-size: 13px;
   color: #111827;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -124,7 +124,7 @@
   color: #0077BB;
   background: #e8f4fb;
   padding: 2px 6px;
-  font-weight: 600;
+  font-weight: 400;
   flex-shrink: 0;
   font-family: 'JetBrains Mono', monospace;
 }
@@ -182,6 +182,15 @@
   font-family: 'JetBrains Mono', monospace;
   color: #000;
   outline: none;
+  background: #fff;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.lock-panel-input::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+  filter: invert(1) brightness(0);
 }
 
 .lock-panel-btn {
@@ -191,7 +200,7 @@
   background: #fff;
   cursor: pointer;
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .lock-panel-btn:hover:not(:disabled) {

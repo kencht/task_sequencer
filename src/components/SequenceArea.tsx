@@ -1,16 +1,9 @@
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
+import React from 'react';
+import { useDroppable } from '@dnd-kit/core';
 import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { Task } from '../types';
@@ -21,7 +14,10 @@ import './SequenceArea.css';
 type Store = ReturnType<typeof useStore>;
 
 function SortableTaskRow({ task, store, date }: { task: Task; store: Store; date: string }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    data: { type: 'sequence', date },
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -48,34 +44,32 @@ interface Props {
   date: string;
   sequence: Task[];
   store: Store;
+  isDragging?: boolean;
+  dropOverId?: string;
 }
 
-export function SequenceArea({ date, sequence, store }: Props) {
-  const sensors = useSensors(useSensor(PointerSensor));
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = sequence.findIndex(t => t.id === active.id);
-    const newIndex = sequence.findIndex(t => t.id === over.id);
-    const newOrder = arrayMove(sequence, oldIndex, newIndex).map(t => t.id);
-    store.reorderSequence(date, newOrder);
-  }
-
+export function SequenceArea({ date, sequence, store, isDragging, dropOverId }: Props) {
+  const { setNodeRef } = useDroppable({ id: `seq-${date}` });
   const ids = sequence.map(t => t.id);
 
+  const overIdx = dropOverId ? sequence.findIndex(t => t.id === dropOverId) : -1;
+  const insertIndex = overIdx >= 0 ? overIdx : sequence.length;
+  const showGap = dropOverId !== undefined;
+
   return (
-    <div className="sequence-area">
-      {sequence.length === 0 && (
-        <div className="sequence-empty">Drag tasks here or use → to add them to your sequence</div>
-      )}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-          {sequence.map(task => (
-            <SortableTaskRow key={task.id} task={task} store={store} date={date} />
-          ))}
-        </SortableContext>
-      </DndContext>
+    <div
+      className={`sequence-area${isDragging ? ' drag-active' : ''}`}
+      ref={setNodeRef}
+    >
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        {sequence.map((task, i) => (
+          <React.Fragment key={task.id}>
+            {showGap && insertIndex === i && <div className="drop-gap" />}
+            <SortableTaskRow task={task} store={store} date={date} />
+          </React.Fragment>
+        ))}
+        {showGap && insertIndex === sequence.length && <div className="drop-gap" />}
+      </SortableContext>
     </div>
   );
 }

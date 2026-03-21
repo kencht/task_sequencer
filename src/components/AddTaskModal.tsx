@@ -2,12 +2,12 @@ import { useState, useRef, useEffect } from 'react';
 import './AddTaskModal.css';
 
 interface Props {
-  today: string;
+  targetDate: string;
   onClose: () => void;
   onAdd: (title: string, notes?: string, lockedDate?: string, lockedAt?: string) => void;
 }
 
-export function AddTaskModal({ today, onClose, onAdd }: Props) {
+export function AddTaskModal({ targetDate, onClose, onAdd }: Props) {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [lockDate, setLockDate] = useState('');
@@ -63,7 +63,7 @@ export function AddTaskModal({ today, onClose, onAdd }: Props) {
               type="date"
               className="date-input"
               value={lockDate}
-              min={today}
+              min={targetDate}
               onChange={e => { setLockDate(e.target.value); setLockTime(''); }}
             />
             <input
@@ -78,9 +78,8 @@ export function AddTaskModal({ today, onClose, onAdd }: Props) {
               type="button"
               className="now-btn"
               onClick={() => {
-                const now = new Date();
-                setLockDate(now.toISOString().slice(0, 10));
-                setLockTime(now.toTimeString().slice(0, 5));
+                setLockDate(targetDate);
+                setLockTime(new Date().toTimeString().slice(0, 5));
               }}
             >Now</button>
           </div>

@@ -29,7 +29,7 @@
   flex: 1;
   font-size: 13px;
   color: #111827;
-  font-weight: 500;
+  font-weight: 400;
   font-family: 'JetBrains Mono', monospace;
   white-space: nowrap;
   overflow: hidden;
@@ -41,7 +41,7 @@
   flex: 1;
   font-size: 13px;
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 500;
+  font-weight: 400;
   color: #111827;
   border: none;
   outline: none;

@@ -1,5 +1,26 @@
 .sequence-area {
-  min-height: 60px;
+  min-height: 0;
+  transition: min-height 0.2s ease 0.5s;
+}
+
+.sequence-area.drag-active {
+  min-height: 36px;
+  transition: min-height 0.2s ease;
+}
+
+.drop-gap {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.15s ease;
+}
+
+.drag-active .drop-gap {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #f5f5f5;
+  margin-bottom: 3px;
 }
 
 .sequence-empty {
