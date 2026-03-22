@@ -13,9 +13,10 @@ interface Props {
   onDelete?: () => void;
   onUpdateNotes?: (notes: string) => void;
   onUpdateLock?: (lockedDate: string, lockedAt: string) => void;
+  wrapClassName?: string;
 }
 
-export function TaskRow({ task, onToggle, onAddToSequence, showAdd, dim, dragHandle, onRemove, onDelete, onUpdateNotes, onUpdateLock }: Props) {
+export function TaskRow({ task, onToggle, onAddToSequence, showAdd, dim, dragHandle, onRemove, onDelete, onUpdateNotes, onUpdateLock, wrapClassName }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState(task.notes ?? '');
   const [lockOpen, setLockOpen] = useState(false);
@@ -67,7 +68,7 @@ export function TaskRow({ task, onToggle, onAddToSequence, showAdd, dim, dragHan
   }
 
   return (
-    <div className={`task-row-wrap ${task.completed ? 'completed' : ''} ${dim ? 'dim' : ''}`}>
+    <div className={`task-row-wrap ${task.completed ? 'completed' : ''} ${dim ? 'dim' : ''} ${wrapClassName ?? ''}`}>
       <div
         className="task-row"
         onClick={handleRowClick}

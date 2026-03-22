@@ -261,8 +261,8 @@ export default function App() {
             onClose={() => { setShowAddModal(false); setAddModalDate(null); }}
             onAdd={(title, notes, lockedDate, lockedAt) => {
               const task = store.addTask(title, notes, lockedDate, lockedAt);
-              if (lockedDate === addModalDate) {
-                store.addToSequence(addModalDate, task.id);
+              if (lockedDate) {
+                store.addToSequence(lockedDate, task.id);
               }
               setShowAddModal(false);
               setAddModalDate(null);

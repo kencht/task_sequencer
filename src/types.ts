@@ -18,6 +18,7 @@ export interface AppState {
   dayPlans: { [date: string]: DayPlan };
   dayNotes: { [date: string]: string };
   pinboard: PinboardItem[];
+  combinedSequences: { [date: string]: string[] }; // task + routine IDs for mixed view
 }
 
 export interface PinboardItem {

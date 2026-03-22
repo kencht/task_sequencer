@@ -2,6 +2,14 @@
   margin-bottom: 3px;
 }
 
+.combined-task .task-row {
+  background: #fff8f2;
+}
+
+.combined-routine .task-row {
+  background: #f2fbf2;
+}
+
 .task-row-wrap.completed {
   opacity: 0.45;
 }

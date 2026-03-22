@@ -2,7 +2,7 @@ import type { AppState, Task, DayPlan } from './types';
 
 const KEY = 'sequencer_state';
 
-const defaultState: AppState = { tasks: [], dayPlans: {}, dayNotes: {}, pinboard: [] };
+const defaultState: AppState = { tasks: [], dayPlans: {}, dayNotes: {}, pinboard: [], combinedSequences: {} };
 
 export function loadState(): AppState {
   try {

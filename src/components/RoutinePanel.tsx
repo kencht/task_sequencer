@@ -27,7 +27,11 @@ const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function scheduleBadge(schedule: RoutineSchedule): string {
   if (schedule.type === 'weekly') {
     if (schedule.days.length === 0) return 'No days';
-    return schedule.days.map(d => DOW_SHORT[d]).join(' ');
+    const sorted = [...schedule.days].sort();
+    if (sorted.join(',') === '1,2,3,4,5') return 'Mon–Fri';
+    if (sorted.join(',') === '0,6') return 'Weekends';
+    if (sorted.join(',') === '0,1,2,3,4,5,6') return 'Every day';
+    return sorted.map(d => DOW_SHORT[d]).join(' ');
   }
   if (schedule.type === 'interval') return `Every ${schedule.interval}d`;
   // once
@@ -123,9 +127,10 @@ interface RoutineRowProps {
   dragHandle?: React.ReactNode;
   onSkip?: () => void;
   onDelete?: () => void;
+  wrapClassName?: string;
 }
 
-export function RoutineRow({ item, date, today, store, completable, dragHandle, onSkip, onDelete }: RoutineRowProps) {
+export function RoutineRow({ item, date, today, store, completable, dragHandle, onSkip, onDelete, wrapClassName }: RoutineRowProps) {
   const [expanded, setExpanded] = useState(false);
   const [notesDraft, setNotesDraft] = useState(item.notes ?? '');
   const [editOpen, setEditOpen] = useState(false);
@@ -158,7 +163,7 @@ export function RoutineRow({ item, date, today, store, completable, dragHandle, 
   }
 
   return (
-    <div className={`task-row-wrap ${completed && completable ? 'completed' : ''}`}>
+    <div className={`task-row-wrap ${completed && completable ? 'completed' : ''} ${wrapClassName ?? ''}`}>
       <div
         className="task-row"
         onClick={() => { if (!editOpen && !confirmDelete && hasNotes) setExpanded(v => !v); }}
@@ -246,7 +251,7 @@ export function RoutineRow({ item, date, today, store, completable, dragHandle, 
   );
 }
 
-function SortableRoutineRow(props: RoutineRowProps) {
+export function SortableRoutineRow(props: RoutineRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: props.item.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
   const handle = <span {...attributes} {...listeners}>⠿</span>;

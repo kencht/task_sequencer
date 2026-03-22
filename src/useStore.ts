@@ -136,9 +136,13 @@ export function useStore() {
     setState(s => {
       const plan = getDayPlan(s, date);
       const seq = plan.sequence.filter(id => id !== taskId);
+      const combined = s.combinedSequences?.[date];
       return {
         ...s,
         dayPlans: { ...s.dayPlans, [date]: { ...plan, sequence: seq } },
+        combinedSequences: combined
+          ? { ...s.combinedSequences, [date]: combined.filter(id => id !== taskId) }
+          : s.combinedSequences,
       };
     });
   }
@@ -183,11 +187,49 @@ export function useStore() {
       ...s,
       tasks: s.tasks.filter(t => t.id !== taskId),
       dayPlans: Object.fromEntries(
-        Object.entries(s.dayPlans).map(([d, p]) => [
-          d,
-          { ...p, sequence: p.sequence.filter(id => id !== taskId) },
-        ])
+        Object.entries(s.dayPlans).map(([d, p]) => [d, { ...p, sequence: p.sequence.filter(id => id !== taskId) }])
       ),
+      combinedSequences: Object.fromEntries(
+        Object.entries(s.combinedSequences ?? {}).map(([d, ids]) => [d, ids.filter(id => id !== taskId)])
+      ),
+    }));
+  }
+
+  // Returns combined task+routine IDs for the mixed view, auto-syncing added/removed items
+  function getCombinedSequence(date: string, activeRoutineIds: string[]): string[] {
+    const plan = getDayPlan(state, date);
+    const stored = state.combinedSequences?.[date];
+    if (!stored) return [...activeRoutineIds, ...plan.sequence];
+
+    const validSet = new Set([...activeRoutineIds, ...plan.sequence]);
+    const filtered = stored.filter(id => validSet.has(id));
+
+    // Re-sort routines within the filtered list to match current global routine order.
+    // This ensures that if routines were reordered globally after this sequence was stored,
+    // they still appear in the correct relative order (same fix as locked-task validation).
+    const routineSet = new Set(activeRoutineIds);
+    const routinePositions: number[] = [];
+    filtered.forEach((id, i) => { if (routineSet.has(id)) routinePositions.push(i); });
+    const routinesInFiltered = activeRoutineIds.filter(id => filtered.includes(id));
+    const result = [...filtered];
+    routinePositions.forEach((pos, i) => { if (routinesInFiltered[i]) result[pos] = routinesInFiltered[i]; });
+
+    const resultSet = new Set(result);
+    const missingRoutines = activeRoutineIds.filter(id => !resultSet.has(id));
+    const missingTasks = plan.sequence.filter(id => !resultSet.has(id));
+    return [...missingRoutines, ...result, ...missingTasks];
+  }
+
+  // Reorder combined sequence — rejects if routine relative order would change (like locked tasks)
+  function reorderCombined(date: string, newOrder: string[], activeRoutineIds: string[]) {
+    const routineSet = new Set(activeRoutineIds);
+    const routinesInNew = newOrder.filter(id => routineSet.has(id));
+    // Routine relative order must match activeRoutineIds order
+    const expected = activeRoutineIds.filter(id => routinesInNew.includes(id));
+    if (routinesInNew.join(',') !== expected.join(',')) return; // reject
+    setState(s => ({
+      ...s,
+      combinedSequences: { ...(s.combinedSequences ?? {}), [date]: newOrder },
     }));
   }
 
@@ -232,6 +274,8 @@ export function useStore() {
     getIncomplete,
     getSequence,
     getCompletedTasks,
+    getCombinedSequence,
+    reorderCombined,
     addTask,
     moveToSequence,
     addToSequence,

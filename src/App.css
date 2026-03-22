@@ -257,6 +257,10 @@ body {
   border-top: 1.5px solid #000;
 }
 
+input[type="date"]::-webkit-datetime-edit-year-field {
+  display: none;
+}
+
 .day-notes-area {
   display: block;
   width: 100%;
